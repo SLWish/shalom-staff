@@ -468,12 +468,15 @@ function SubscribePage() {
       }
       const registration = await navigator.serviceWorker.getRegistration('/')
       if (!registration?.active) throw new Error('알림 서비스가 준비되지 않았습니다. 앱을 다시 열고 확인해주세요.')
-      await registration.showNotification('ShaLom 기기 표시 테스트', {
+      const tag = `defeat-local-test-${Date.now()}`
+      await withTimeout(registration.showNotification('ShaLom 기기 표시 테스트', {
         body: '서버 전송을 거치지 않고 이 기기에서 표시한 테스트 알림입니다.',
-        tag: `defeat-local-test-${Date.now()}`,
+        tag,
         data: { url: APP_HOME },
-      })
-      setMessage('기기에 알림 표시를 요청했습니다. 알림창을 내려 확인해주세요. 이것도 안 보이면 Android의 앱·사이트 알림, 방해 금지 설정을 확인해주세요. 이것만 보이고 서버 테스트가 안 오면 푸시 수신 연결을 확인해야 합니다.')
+      }), 10000, '알림 표시 요청에 브라우저가 응답하지 않습니다.')
+      const notifications = await withTimeout(registration.getNotifications({ tag }), 10000, '생성된 알림을 브라우저에서 확인하지 못했습니다.')
+      const created = notifications.some((notification) => notification.tag === tag)
+      setMessage(`진단 결과: 권한 ${Notification.permission === 'granted' ? '허용' : Notification.permission} · 브라우저 알림 ${created ? '생성 확인' : '생성 확인 안 됨'} · ${/SamsungBrowser/i.test(navigator.userAgent) ? '삼성 브라우저' : /Chrome/i.test(navigator.userAgent) ? 'Chrome' : '기타 브라우저'}. ${created ? '브라우저에 알림이 남아 있습니다. 실제 알림이 보이지 않으면 이 진단 결과를 알려주세요.' : '표시 요청은 오류 없이 끝났지만 생성된 알림이 조회되지 않습니다. 방금 알림을 닫지 않았다면 이 진단 결과를 알려주세요.'}`)
     } catch (localError) {
       setError(localError.message)
     } finally {
