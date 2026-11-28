@@ -450,35 +450,9 @@ function SubscribePage() {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
       }), 20000, '테스트 전송 응답 시간이 초과됐습니다. 잠시 후 다시 확인해주세요.')
-      setMessage('푸시 서버가 테스트 요청을 접수했습니다. 수신 완료를 뜻하지는 않습니다. 알림이 오지 않으면 ‘기기 표시 테스트’로 휴대폰 알림 설정을 확인해주세요.')
+      setMessage('테스트 알림 전송을 요청했습니다. 휴대폰 알림창을 확인해주세요.')
     } catch (testError) {
       setError(testError.message)
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const testLocalNotification = async () => {
-    setBusy(true)
-    setMessage('')
-    setError('')
-    try {
-      if (!supportsWebPush() || Notification.permission !== 'granted') {
-        throw new Error('이 사이트의 알림 권한을 허용해주세요. Android 설정에서 Chrome 또는 설치한 디핏 알림 앱의 알림도 허용되어 있어야 합니다.')
-      }
-      const registration = await navigator.serviceWorker.getRegistration('/')
-      if (!registration?.active) throw new Error('알림 서비스가 준비되지 않았습니다. 앱을 다시 열고 확인해주세요.')
-      const tag = `defeat-local-test-${Date.now()}`
-      await withTimeout(registration.showNotification('ShaLom 기기 표시 테스트', {
-        body: '서버 전송을 거치지 않고 이 기기에서 표시한 테스트 알림입니다.',
-        tag,
-        data: { url: APP_HOME },
-      }), 10000, '알림 표시 요청에 브라우저가 응답하지 않습니다.')
-      const notifications = await withTimeout(registration.getNotifications({ tag }), 10000, '생성된 알림을 브라우저에서 확인하지 못했습니다.')
-      const created = notifications.some((notification) => notification.tag === tag)
-      setMessage(`진단 결과: 권한 ${Notification.permission === 'granted' ? '허용' : Notification.permission} · 브라우저 알림 ${created ? '생성 확인' : '생성 확인 안 됨'} · ${/SamsungBrowser/i.test(navigator.userAgent) ? '삼성 브라우저' : /Chrome/i.test(navigator.userAgent) ? 'Chrome' : '기타 브라우저'}. ${created ? '브라우저에 알림이 남아 있습니다. 실제 알림이 보이지 않으면 이 진단 결과를 알려주세요.' : '표시 요청은 오류 없이 끝났지만 생성된 알림이 조회되지 않습니다. 방금 알림을 닫지 않았다면 이 진단 결과를 알려주세요.'}`)
-    } catch (localError) {
-      setError(localError.message)
     } finally {
       setBusy(false)
     }
@@ -535,7 +509,6 @@ function SubscribePage() {
           <div><strong>이 기기 전체 푸시 알림</strong><small>등록된 모든 캐릭터를 한 번에 제어합니다.</small></div>
           <div className="defeat-push-controls">
             <button className="test" disabled={busy} onClick={sendTestPush} type="button">테스트</button>
-            <button className="test" disabled={busy} onClick={testLocalNotification} type="button">기기 표시 테스트</button>
             <button className={deviceState.alertsEnabled ? 'on' : ''} disabled={busy} onClick={() => runAction({ action: 'toggle-device', enabled: !deviceState.alertsEnabled })} type="button">{deviceState.alertsEnabled ? '켜짐' : '꺼짐'}</button>
           </div>
         </div>
