@@ -468,6 +468,26 @@ function SubscribePage() {
         </div>
       </div>
 
+      <details className="defeat-notification-help">
+        <summary>알림이 안 뜨나요? <span aria-hidden="true">⌄</span></summary>
+        <div className="defeat-notification-help-body">
+          <h2>삼성 브라우저에서 알림이 안 뜰 때</h2>
+          <p>테스트를 보냈다는 안내가 나오는데 휴대폰 알림창에 보이지 않으면, ‘웹사이트 알림 자동 차단’을 확인해주세요.</p>
+          <ol>
+            <li>삼성 브라우저의 <strong>메뉴 → 설정</strong>을 엽니다.</li>
+            <li><strong>사이트 및 다운로드 → 사이트 알림</strong>으로 들어갑니다.</li>
+            <li>오른쪽 위 <strong>⋮ → 허용 또는 차단된 사이트</strong>를 누릅니다.</li>
+            <li><strong>‘웹사이트 알림 자동 차단’을 끕니다.</strong></li>
+            <li><strong>shalom-defeat.netlify.app</strong> 옆 스위치를 켭니다. 같은 주소가 여러 개면 모두 확인해주세요.</li>
+            <li>디핏 알리미로 돌아와 <strong>‘테스트’</strong>를 누르고 휴대폰 알림창을 확인합니다.</li>
+          </ol>
+          <p className="defeat-notification-help-note">자동 차단 해제는 다른 사이트에도 적용됩니다. 불필요한 사이트의 알림은 목록에서 개별 차단해주세요. 메뉴 이름은 브라우저 버전에 따라 조금 다를 수 있습니다.</p>
+          <h3>다른 브라우저를 사용한다면</h3>
+          <p>휴대폰 설정에서 사용 중인 브라우저의 알림과 디핏 사이트 알림을 모두 허용해주세요. iPhone은 홈 화면에 추가한 디핏 알림 아이콘으로 실행하고 알림을 허용해주세요.</p>
+          <p>계속 안 뜨면 사용 중인 기기·브라우저와 테스트 결과 화면을 운영진에게 알려주세요.</p>
+        </div>
+      </details>
+
       <div className="defeat-settings-layout">
         <form className="defeat-form-card" onSubmit={submit}>
           <h2>알림 등록</h2>

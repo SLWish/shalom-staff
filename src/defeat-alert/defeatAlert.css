@@ -58,6 +58,18 @@ button { cursor: pointer; }
 .defeat-empty { min-height: 165px; display: grid; place-content: center; justify-items: center; color: var(--defeat-muted); }
 .defeat-empty span { width: 35px; height: 35px; display: grid; place-items: center; border-radius: 50%; color: var(--defeat-success); background: #e4f7ee; font-weight: 900; }
 .defeat-empty p { margin-top: 10px; font-size: 13px; }
+.defeat-notification-help { margin-bottom: 20px; overflow: hidden; border: 1px solid var(--defeat-line); border-radius: 15px; background: var(--defeat-card); }
+.defeat-notification-help > summary { min-height: 48px; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--defeat-primary); background: #eeecff; font-weight: 800; cursor: pointer; list-style: none; }
+.defeat-notification-help > summary::-webkit-details-marker { display: none; }
+.defeat-notification-help > summary:focus-visible { outline: 2px solid var(--defeat-primary); outline-offset: -4px; }
+.defeat-notification-help[open] > summary > span { transform: rotate(180deg); }
+.defeat-notification-help-body { padding: 20px; font-size: 14px; line-height: 1.8; overflow-wrap: anywhere; }
+.defeat-notification-help-body h2 { margin: 0 0 10px; font-size: 18px; line-height: 1.5; }
+.defeat-notification-help-body h3 { margin: 20px 0 8px; font-size: 15px; }
+.defeat-notification-help-body p { margin: 8px 0; }
+.defeat-notification-help-body ol { margin: 16px 0; padding-left: 24px; }
+.defeat-notification-help-body li { padding-left: 4px; margin-bottom: 10px; }
+.defeat-notification-help-body .defeat-notification-help-note { padding: 12px 14px; border-radius: 10px; color: #805400; background: #fff2cb; }
 .defeat-settings-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(280px, .75fr); gap: 18px; align-items: start; }
 .defeat-form-card, .defeat-how-card, .defeat-account-toggle, .defeat-character-card, .defeat-add-character, .defeat-admin-login, .defeat-admin-list { border: 1px solid var(--defeat-line); border-radius: 20px; background: rgba(255, 255, 255, .92); box-shadow: 0 14px 40px rgba(38, 46, 65, .05); }
 .defeat-form-card, .defeat-how-card { padding: 28px; }
