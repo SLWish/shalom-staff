@@ -98,7 +98,7 @@ button { cursor: pointer; }
 .defeat-account-toggle small, .defeat-add-character small { color: var(--defeat-muted); font-size: 12px; }
 .defeat-account-toggle button { min-width: 72px; padding: 9px 13px; border: 0; border-radius: 999px; color: #7c8495; background: #e9ecf2; font-weight: 800; }
 .defeat-account-toggle button.on { color: #fff; background: var(--defeat-success); }
-.defeat-push-controls { display: flex; align-items: center; gap: 7px; }
+.defeat-push-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
 .defeat-account-toggle .defeat-push-controls button.test { min-width: auto; color: var(--defeat-primary); background: #eeecff; }
 .defeat-character-stack { display: grid; gap: 12px; margin-top: 16px; }
 .defeat-character-card { padding: 18px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }

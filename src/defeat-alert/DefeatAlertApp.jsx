@@ -438,13 +438,44 @@ function SubscribePage() {
     setMessage('')
     setError('')
     try {
-      const result = await requestJson(defeatApiUrl('defeat-push-test'), {
+      if (!supportsWebPush() || Notification.permission !== 'granted') {
+        throw new Error('이 브라우저의 알림 권한이 허용되어 있지 않습니다. 사이트 알림 설정을 확인해주세요.')
+      }
+      const registration = await navigator.serviceWorker.getRegistration('/')
+      const subscription = await registration?.pushManager.getSubscription()
+      if (!subscription || (subscription.expirationTime && subscription.expirationTime <= Date.now())) {
+        throw new Error('이 브라우저의 푸시 구독이 없거나 만료됐습니다. 닉네임을 선택해 이 기기에 다시 등록해주세요.')
+      }
+      await withTimeout(requestJson(defeatApiUrl('defeat-push-test'), {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
-      })
-      setMessage(result.message)
+      }), 20000, '테스트 전송 응답 시간이 초과됐습니다. 잠시 후 다시 확인해주세요.')
+      setMessage('푸시 서버가 테스트 요청을 접수했습니다. 수신 완료를 뜻하지는 않습니다. 알림이 오지 않으면 ‘기기 표시 테스트’로 휴대폰 알림 설정을 확인해주세요.')
     } catch (testError) {
       setError(testError.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const testLocalNotification = async () => {
+    setBusy(true)
+    setMessage('')
+    setError('')
+    try {
+      if (!supportsWebPush() || Notification.permission !== 'granted') {
+        throw new Error('이 사이트의 알림 권한을 허용해주세요. Android 설정에서 Chrome 또는 설치한 디핏 알림 앱의 알림도 허용되어 있어야 합니다.')
+      }
+      const registration = await navigator.serviceWorker.getRegistration('/')
+      if (!registration?.active) throw new Error('알림 서비스가 준비되지 않았습니다. 앱을 다시 열고 확인해주세요.')
+      await registration.showNotification('ShaLom 기기 표시 테스트', {
+        body: '서버 전송을 거치지 않고 이 기기에서 표시한 테스트 알림입니다.',
+        tag: `defeat-local-test-${Date.now()}`,
+        data: { url: APP_HOME },
+      })
+      setMessage('기기에 알림 표시를 요청했습니다. 알림창을 내려 확인해주세요. 이것도 안 보이면 Android의 앱·사이트 알림, 방해 금지 설정을 확인해주세요. 이것만 보이고 서버 테스트가 안 오면 푸시 수신 연결을 확인해야 합니다.')
+    } catch (localError) {
+      setError(localError.message)
     } finally {
       setBusy(false)
     }
@@ -501,6 +532,7 @@ function SubscribePage() {
           <div><strong>이 기기 전체 푸시 알림</strong><small>등록된 모든 캐릭터를 한 번에 제어합니다.</small></div>
           <div className="defeat-push-controls">
             <button className="test" disabled={busy} onClick={sendTestPush} type="button">테스트</button>
+            <button className="test" disabled={busy} onClick={testLocalNotification} type="button">기기 표시 테스트</button>
             <button className={deviceState.alertsEnabled ? 'on' : ''} disabled={busy} onClick={() => runAction({ action: 'toggle-device', enabled: !deviceState.alertsEnabled })} type="button">{deviceState.alertsEnabled ? '켜짐' : '꺼짐'}</button>
           </div>
         </div>
