@@ -1,6 +1,7 @@
 /* global process */
 
-import { fetchGuildSeason } from './_shared/growCastle.js'
+import { fetchGuildSeason, fetchPlayerSeason } from './_shared/growCastle.js'
+import { confirmsStoppedRecord, hasUnnotifiedStop, isOlderRecord } from './_shared/defeatConfirmation.js'
 import { isExpiredPushError, sendDefeatPush } from './_shared/defeatPush.js'
 import {
   ACTIVE_GUILDS,
@@ -16,11 +17,6 @@ function isAuthorized(event) {
   const configuredSecret = process.env.COLLECT_SECRET
   const suppliedSecret = String(event.headers?.authorization || '').replace(/^Bearer\s+/i, '')
   return isScheduled || (configuredSecret && suppliedSecret === configuredSecret)
-}
-
-function sameInstant(left, right) {
-  if (!left || !right) return false
-  return new Date(left).getTime() === new Date(right).getTime()
 }
 
 function repeatIsDue(character, checkedAt) {
@@ -50,10 +46,13 @@ async function updatePushSubscriptions(statusRows, event, checkedAt) {
   const statusMap = new Map(statusRows.map((status) => [`${status.guild_name}:${status.nickname_key}`, status]))
   const appUrl = String(process.env.DEFEAT_SITE_URL || 'https://shalom-defeat.netlify.app').replace(/\/$/, '')
   const notifications = []
+  const verificationByCharacter = new Map()
 
   for (const character of characters) {
     const status = statusMap.get(`${character.guild_name}:${character.nickname_key}`)
     if (!status || !status.api_date) continue
+    // Out-of-order game API responses must not rewind a character's progress.
+    if (isOlderRecord(character, status)) continue
 
     const becameDefeated = status.is_defeated && !character.is_defeated
     const values = {
@@ -72,11 +71,20 @@ async function updatePushSubscriptions(statusRows, event, checkedAt) {
       status.is_defeated &&
       character.alerts_enabled &&
       subscription?.alerts_enabled &&
-      (!sameInstant(character.notified_for_api_date, status.api_date) || repeatIsDue(character, checkedAt)),
+      (hasUnnotifiedStop(character) || repeatIsDue(character, checkedAt)),
     )
 
     if (shouldNotify) {
       try {
+        const key = `${status.guild_name}:${status.nickname_key}`
+        if (!verificationByCharacter.has(key)) {
+          verificationByCharacter.set(key, await fetchPlayerSeason(status.nickname))
+        }
+        const verified = verificationByCharacter.get(key)
+        if (!confirmsStoppedRecord(character, status, verified, new Date(checkedAt).getTime())) {
+          await updateRows(`defeat_push_characters?id=eq.${character.id}`, values)
+          continue
+        }
         await sendDefeatPush(subscription, {
           body: `${status.guild_name} · 웨이브 진행이 ${status.inactive_minutes}분 이상 멈췄어요.`,
           data: {
