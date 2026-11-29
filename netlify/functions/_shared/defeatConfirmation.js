@@ -1,5 +1,7 @@
 import { isDefeated } from './defeatAlerts.js'
 
+export const DEFEAT_CONFIRMATION_POLICY = 'consecutive-records-and-live-recheck-v1'
+
 // A stale timestamp alone is not enough: require unchanged records on adjacent
 // monitor runs and a second fetch immediately before attempting delivery.
 export function confirmsStoppedRecord(previous, current, verified, now = Date.now()) {

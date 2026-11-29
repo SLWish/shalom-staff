@@ -1,5 +1,6 @@
 import { json } from './_shared/defeatAlerts.js'
 import { selectRows } from './_shared/supabaseRest.js'
+import { DEFEAT_CONFIRMATION_POLICY } from './_shared/defeatConfirmation.js'
 
 const GUILD_ORDER = new Map([
   ['ShaLom', 1],
@@ -34,6 +35,7 @@ export async function handler(event) {
 
     const state = stateRows[0]
     return json(200, {
+      alertConfirmationPolicy: DEFEAT_CONFIRMATION_POLICY,
       defeated,
       monitor: state ? {
         error: state.error_message,
